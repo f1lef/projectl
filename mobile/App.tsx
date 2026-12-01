@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,84 +16,113 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
 
   function switchMode() {
-    setIsRegister(!isRegister);
+    setIsRegister((previous) => !previous);
     setPassword('');
     setShowPassword(false);
     setError('');
+    setMessage('');
   }
 
   function submit() {
-    if (!/^[^\s@]+@lnu\.edu\.ua$/i.test(email.trim())) {
-      setError('Введи адресу з доменом lnu.edu.ua.');
-      return;
-    }
-
-    if (!password || (isRegister && password.length < 8)) {
-      setError(
-        isRegister
-          ? 'Пароль має містити щонайменше 8 символів.'
-          : 'Введи пароль.',
-      );
-      return;
-    }
-
     setError('');
-    Alert.alert(
-      'Демонстраційна форма',
-      'Сервер ще не підключено. Дані нікуди не надсилаються.',
+    setMessage('');
+
+    if (!/^[^\s@]+@lnu\.edu\.ua$/i.test(email.trim())) {
+      setError('Введи адресу з точним доменом lnu.edu.ua.');
+      return;
+    }
+
+    if (!password) {
+      setError('Введи пароль.');
+      return;
+    }
+
+    if (isRegister && password.length < 8) {
+      setError('Пароль має містити щонайменше 8 символів.');
+      return;
+    }
+
+    setMessage(
+      isRegister
+        ? 'Демонстрація: форму заповнено правильно. Сервер не підключений, акаунт не створено.'
+        : 'Демонстрація: форму заповнено. Сервер не підключений, вхід не виконано.',
+    );
+  }
+
+  function recoverPassword() {
+    setError('');
+    setMessage(
+      'Відновлення пароля ще не підключене до сервера. Лист не надсилається.',
     );
   }
 
   return (
     <KeyboardAvoidingView
-      style={s.page}
+      style={styles.page}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerStyle={s.scroll}
+        contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="automatic"
       >
-        <View style={s.card}>
-          <View style={s.brand}>
-            <View style={s.brandIcon}>
-              <Text style={s.brandLetter}>C</Text>
+        <View style={styles.card}>
+          <View style={styles.brand}>
+            <View style={styles.brandIcon}>
+              <Text style={styles.brandLetter}>L</Text>
             </View>
-            <Text style={s.brandText}>
-              Lnu <Text style={s.accent}><map name=""></map></Text>
+
+            <Text style={styles.brandText}>
+              LNU <Text style={styles.accent}>Map</Text>
+            </Text>
+
+            <Text style={styles.brandSubtitle}>
+              Твій університет під рукою
             </Text>
           </View>
 
           {isRegister && (
-            <View style={s.progressSection}>
-              <Text style={s.step}>Крок 1 із 3</Text>
-              <View style={s.progress}>
-                <View style={[s.segment, s.activeSegment]} />
-                <View style={s.segment} />
-                <View style={s.segment} />
+            <View style={styles.progressSection}>
+              <Text style={styles.step}>Крок 1 із 3</Text>
+
+              <View style={styles.progress}>
+                <View
+                  style={[styles.segment, styles.activeSegment]}
+                />
+                <View style={styles.segment} />
+                <View style={styles.segment} />
               </View>
             </View>
           )}
 
-          <Text style={s.title}>
+          <Text style={styles.title}>
             {isRegister ? 'Створити акаунт' : 'З поверненням'}
           </Text>
 
-          <Text style={s.subtitle}>
+          <Text style={styles.subtitle}>
             {isRegister
               ? 'Твій розклад і маршрути університетом.'
               : 'Увійди, щоб відкрити свій розклад.'}
           </Text>
 
-          <Text style={s.label}>Університетська пошта</Text>
+          <Text style={styles.label}>
+            Університетська пошта
+          </Text>
+
           <TextInput
-            style={s.input}
+            style={styles.input}
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(value) => {
+              setEmail(value);
+              setError('');
+              setMessage('');
+            }}
             placeholder="name@lnu.edu.ua"
             placeholderTextColor="#96938E"
-            keyboardType="email-address"
+             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="email"
@@ -102,40 +130,58 @@ export default function App() {
           />
 
           {isRegister && (
-            <Text style={s.hint}>
+            <Text style={styles.hint}>
               Лише пошта з доменом lnu.edu.ua.
             </Text>
           )}
 
-          <Text style={[s.label, s.passwordLabel]}>
-            Пароль Lnu
+          <Text
+            style={[styles.label, styles.passwordLabel]}
+          >
+            Пароль LNU Map
           </Text>
 
-          <View style={s.passwordRow}>
+          <View style={styles.passwordRow}>
             <TextInput
-              style={s.passwordInput}
+              style={styles.passwordInput}
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(value) => {
+                setPassword(value);
+                setError('');
+                setMessage('');
+              }}
               placeholder={
-                isRegister ? 'Щонайменше 8 символів' : 'Введи пароль'
+                isRegister
+                  ? 'Щонайменше 8 символів'
+                  : 'Введи пароль'
               }
               placeholderTextColor="#96938E"
               secureTextEntry={!showPassword}
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete={
-                isRegister ? 'new-password' : 'current-password'
+                isRegister
+                  ? 'new-password'
+                  : 'current-password'
               }
-              accessibilityLabel="Пароль Lnu map"
+              accessibilityLabel="Пароль LNU Map"
+              returnKeyType="done"
               onSubmitEditing={submit}
             />
 
             <Pressable
-              onPress={() => setShowPassword(!showPassword)}
-              style={s.visibility}
+              onPress={() =>
+                setShowPassword((previous) => !previous)
+              }
+              style={styles.visibility}
               accessibilityRole="button"
+              accessibilityLabel={
+                showPassword
+                  ? 'Сховати пароль'
+                  : 'Показати пароль'
+              }
             >
-              <Text style={s.visibilityText}>
+              <Text style={styles.visibilityText}>
                 {showPassword ? 'Сховати' : 'Показати'}
               </Text>
             </Pressable>
@@ -143,49 +189,61 @@ export default function App() {
 
           {!isRegister && (
             <Pressable
-              style={s.forgot}
+              style={styles.forgot}
               accessibilityRole="button"
-              onPress={() =>
-                Alert.alert(
-                  'Відновлення пароля',
-                  'Надсилання листа ще не підключене до сервера.',
-                )
-              }
+              onPress={recoverPassword}
             >
-              <Text style={s.link}>Забув пароль?</Text>
+              <Text style={styles.link}>
+                Забув пароль?
+              </Text>
             </Pressable>
           )}
 
           {isRegister && (
-            <View style={s.notice}>
-              <Text style={s.noticeText}>
-                Надішлемо посилання для підтвердження пошти.
-                Групу обереш після підтвердження.
+            <View style={styles.notice}>
+              <Text style={styles.noticeText}>
+                Після створення акаунта потрібно буде
+                підтвердити пошту й обрати групу.
               </Text>
             </View>
           )}
 
           {!!error && (
-            <Text style={s.error} accessibilityRole="alert">
+            <Text
+              style={styles.error}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+            >
               {error}
             </Text>
+          )}
+
+          {!!message && (
+            <View
+              style={styles.message}
+              accessibilityLiveRegion="polite"
+            >
+              <Text style={styles.messageText}>
+                {message}
+              </Text>
+            </View>
           )}
 
           <Pressable
             onPress={submit}
             accessibilityRole="button"
             style={({ pressed }) => [
-              s.primary,
-              pressed && s.pressed,
+              styles.primary,
+              pressed && styles.pressed,
             ]}
           >
-            <Text style={s.primaryText}>
+            <Text style={styles.primaryText}>
               {isRegister ? 'Створити акаунт' : 'Увійти'}
             </Text>
           </Pressable>
 
-          <View style={s.switchRow}>
-            <Text style={s.switchText}>
+          <View style={styles.switchRow}>
+            <Text style={styles.switchText}>
               {isRegister
                 ? 'Уже маєш акаунт?'
                 : 'Ще немає акаунта?'}
@@ -196,18 +254,23 @@ export default function App() {
               accessibilityRole="button"
               hitSlop={10}
             >
-              <Text style={s.link}>
-                {isRegister ? 'Увійти' : 'Зареєструватися'}
+              <Text style={styles.link}>
+                {isRegister
+                  ? 'Увійти'
+                  : 'Зареєструватися'}
               </Text>
             </Pressable>
           </View>
 
-          <View style={s.footer}>
-            <Text style={s.footerText}>
-              Використовуй окремий пароль Lnu <map name=""></map>,
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>
+              Використовуй окремий пароль LNU Map,
               а не пароль від університетської пошти.
             </Text>
-            <Text style={s.demo}>Демонстраційний інтерфейс</Text>
+
+            <Text style={styles.demo}>
+              Демонстраційний інтерфейс
+            </Text>
           </View>
         </View>
       </ScrollView>
@@ -215,27 +278,32 @@ export default function App() {
   );
 }
 
-const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F4F3F1' },
+const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    backgroundColor: '#F4F3F1',
+  },
   scroll: {
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 32,
   },
   card: {
     width: '100%',
     maxWidth: 440,
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
-    padding: 28,
+    paddingHorizontal: 24,
+    paddingVertical: 30,
     borderWidth: 1,
     borderColor: '#E8E5E1',
   },
   brand: {
     alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 36,
+    marginTop: 4,
+    marginBottom: 34,
   },
   brandIcon: {
     width: 52,
@@ -248,7 +316,7 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   brandLetter: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: '700',
     color: '#AD5738',
   },
@@ -257,21 +325,44 @@ const s = StyleSheet.create({
     fontWeight: '700',
     color: '#292825',
   },
-  accent: { color: '#AD5738' },
-  progressSection: { marginBottom: 24 },
-  step: { fontSize: 13, color: '#77736E', marginBottom: 10 },
-  progress: { flexDirection: 'row', gap: 6 },
+  brandSubtitle: {
+    marginTop: 8,
+    fontSize: 14,
+    color: '#79756F',
+    textAlign: 'center',
+  },
+  accent: {
+    color: '#AD5738',
+  },
+  progressSection: {
+    marginBottom: 24,
+  },
+  step: {
+    fontSize: 14,
+    color: '#77736E',
+    marginBottom: 10,
+  },
+  progress: {
+    flexDirection: 'row',
+    gap: 6,
+  },
   segment: {
     flex: 1,
     height: 4,
     borderRadius: 4,
     backgroundColor: '#EAE7E3',
   },
-  activeSegment: { backgroundColor: '#AD5738' },
-  title: { fontSize: 30, fontWeight: '700', color: '#292825' },
+  activeSegment: {
+    backgroundColor: '#AD5738',
+  },
+  title: {
+    fontSize: 30,
+    fontWeight: '700',
+    color: '#292825',
+  },
   subtitle: {
     marginTop: 10,
-    marginBottom: 30,
+    marginBottom: 28,
     fontSize: 16,
     lineHeight: 24,
     color: '#79756F',
@@ -295,11 +386,13 @@ const s = StyleSheet.create({
   },
   hint: {
     marginTop: 8,
-    fontSize: 13,
+    fontSize: 14,
     color: '#858079',
-    lineHeight: 19,
+    lineHeight: 20,
   },
-  passwordLabel: { marginTop: 22 },
+  passwordLabel: {
+    marginTop: 22,
+  },
   passwordRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -322,9 +415,19 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
-  visibilityText: { fontSize: 13, color: '#79756F' },
-  forgot: { alignSelf: 'flex-end', paddingVertical: 14 },
-  link: { fontSize: 15, fontWeight: '600', color: '#AD5738' },
+  visibilityText: {
+    fontSize: 14,
+    color: '#79756F',
+  },
+  forgot: {
+    alignSelf: 'flex-end',
+    paddingVertical: 14,
+  },
+  link: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#AD5738',
+  },
   notice: {
     padding: 14,
     marginTop: 20,
@@ -333,8 +436,28 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EEDCD1',
   },
-  noticeText: { color: '#805C49', fontSize: 14, lineHeight: 21 },
-  error: { marginTop: 16, fontSize: 14, color: '#AD342B' },
+  noticeText: {
+    color: '#805C49',
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  error: {
+    marginTop: 16,
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#AD342B',
+  },
+  message: {
+    marginTop: 16,
+    padding: 14,
+    backgroundColor: '#F5F3F0',
+    borderRadius: 12,
+  },
+  messageText: {
+    color: '#655E56',
+    fontSize: 14,
+    lineHeight: 21,
+  },
   primary: {
     marginTop: 22,
     minHeight: 54,
@@ -343,17 +466,28 @@ const s = StyleSheet.create({
     backgroundColor: '#2D2D29',
     borderRadius: 12,
     paddingHorizontal: 16,
+    paddingVertical: 14,
   },
-  pressed: { opacity: 0.8 },
-  primaryText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
+  pressed: {
+    opacity: 0.8,
+  },
+  primaryText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '600',
+  },
   switchRow: {
     marginTop: 24,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
+    alignItems: 'center',
     gap: 7,
   },
-  switchText: { color: '#79756F', fontSize: 15 },
+  switchText: {
+    color: '#79756F',
+    fontSize: 15,
+  },
   footer: {
     marginTop: 30,
     paddingTop: 22,
